@@ -1,0 +1,12 @@
+# Keycloak.
+keycloak.conf
+
+# Minio.
+minio-data/
+
+# Redis.
+redis.conf
+users.acl
+
+# TLS.
+tls/
