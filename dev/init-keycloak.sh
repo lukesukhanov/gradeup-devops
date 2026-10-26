@@ -72,6 +72,8 @@ docker exec -i gradeup-keycloak sh <<'EOF'
   -r master \
   -s realm=gradeup \
   -s enabled=true \
+  -s offlineSessionMaxLifespanEnabled=true \
+  -s offlineSessionMaxLifespan=2678400 \
 && /opt/keycloak/bin/kcadm.sh create groups \
   -r gradeup \
   -s name=admins \
