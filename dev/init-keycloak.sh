@@ -14,6 +14,7 @@ docker exec -i gradeup-keycloak sh <<'EOF'
   /opt/keycloak/bin/kcadm.sh get groups \
     -r master \
     -q search=admins \
+    -q exact=true \
     --format csv \
     --noquotes \
     --fields id \
@@ -38,6 +39,7 @@ docker exec -i gradeup-keycloak sh <<'EOF'
   /opt/keycloak/bin/kcadm.sh get users \
     -r master \
     -q username=master_admin \
+    -q exact=true \
     --format csv \
     --noquotes \
     --fields id \
@@ -54,6 +56,7 @@ docker exec -i gradeup-keycloak sh <<'EOF'
   /opt/keycloak/bin/kcadm.sh get users \
     -r master \
     -q username=temp_admin \
+    -q exact=true \
     --format csv \
     --noquotes \
     --fields id \
@@ -81,6 +84,7 @@ docker exec -i gradeup-keycloak sh <<'EOF'
   /opt/keycloak/bin/kcadm.sh get groups \
     -r gradeup \
     -q search=admins \
+    -q exact=true \
     --format csv \
     --noquotes \
     --fields id \
@@ -106,6 +110,7 @@ docker exec -i gradeup-keycloak sh <<'EOF'
   /opt/keycloak/bin/kcadm.sh get users \
     -r gradeup \
     -q username=gradeup_admin \
+    -q exact=true \
     --format csv \
     --noquotes \
     --fields id \
@@ -153,6 +158,7 @@ docker exec -i gradeup-keycloak sh <<'EOF'
   -s clientId=gradeup_auth \
   -s name=gradeup_auth \
   -s publicClient=false \
+  -s secret=12345678 \
   -s authorizationServicesEnabled=false \
   -s standardFlowEnabled=true \
   -s implicitFlowEnabled=false \
@@ -176,9 +182,6 @@ docker exec -i gradeup-keycloak sh <<'EOF'
   | grep "gradeup_auth" \
   | cut -d',' -f1 \
 ) \
-&& /opt/keycloak/bin/kcadm.sh update clients/$GRADEUP_AUTH_CLIENT_ID \
-  -r gradeup \
-  -s secret=12345678 \
 && OFFLINE_ACCESS_CLIENT_SCOPE_ID=$( \
   /opt/keycloak/bin/kcadm.sh get client-scopes \
     -r gradeup \
