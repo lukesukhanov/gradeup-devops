@@ -13,6 +13,11 @@ services:
     command: ["-c", "listen_addresses=127.0.0.1", "-c", "port=35432", "-c", "max_connections=1000"]
     volumes:
       - gradeup-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-p", "35432", "-U", "postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
     environment:
       # Пароль для пользователя postgres.
       POSTGRES_PASSWORD: 12345678
@@ -28,6 +33,9 @@ services:
   gradeup-keycloak:
     image: gradeup-keycloak
     container_name: gradeup-keycloak
+    depends_on:
+      gradeup-postgres:
+        condition: service_healthy
     restart: unless-stopped
     mem_limit: 1.5g
     network_mode: host

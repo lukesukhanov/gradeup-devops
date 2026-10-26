@@ -34,9 +34,9 @@ docker build -t gradeup-keycloak .
 cd ..
 
 docker volume create gradeup-postgres-data
-docker compose up -d
 
-sleep 2s
+# keycloak.
+docker compose up -d --wait gradeup-postgres
 
 # Настройка keycloak в postgres.
 docker exec -i gradeup-postgres sh <<'EOF'
@@ -45,3 +45,5 @@ psql --port=35432 -U postgres -d keycloak -c "CREATE ROLE keycloak LOGIN CONNECT
 psql --port=35432 -U postgres -d keycloak -c "GRANT CREATE ON DATABASE keycloak TO keycloak;"
 psql --port=35432 -U postgres -d keycloak -c "GRANT CREATE, USAGE ON SCHEMA public TO keycloak;"
 EOF
+
+docker compose up -d
