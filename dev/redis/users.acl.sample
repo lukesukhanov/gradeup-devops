@@ -1,0 +1,3 @@
+user default off
+user admin on >12345678 ~* &* +@all
+user test on >12345678 ~* &* +@all
