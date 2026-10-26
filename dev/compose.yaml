@@ -10,7 +10,7 @@ services:
     restart: unless-stopped
     mem_limit: 300m
     network_mode: host
-    command: ["-c", "listen_addresses=127.0.0.1", "-c", "port=35432", "-c", "max_connections=1000"]
+    command: ["-c", "listen_addresses=127.0.0.1", "-c", "port=35432", "-c", "max_connections=200"]
     volumes:
       - gradeup-postgres-data:/var/lib/postgresql
     healthcheck:
@@ -56,7 +56,7 @@ services:
     network_mode: host
 
   gradeup-minio:
-    image: minio/minio:latest
+    image: pgsty/silo:RELEASE.2026-10-26T00-00-00Z
     container_name: gradeup-minio
     restart: unless-stopped
     mem_limit: 500m
@@ -86,7 +86,7 @@ services:
 
   # Создаёт бакет.
   gradeup-minio-init:
-    image: minio/mc:latest
+    image: pgsty/mc:RELEASE.2026-10-26T00-00-00Z
     container_name: gradeup-minio-init
     depends_on:
       gradeup-minio:
