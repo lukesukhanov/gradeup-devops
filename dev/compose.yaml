@@ -1,0 +1,86 @@
+volumes:
+  gradeup-postgres-data:
+    name: gradeup-postgres-data
+    external: true
+
+services:
+  gradeup-postgres:
+    image: postgres:18.4
+    container_name: gradeup-postgres
+    restart: unless-stopped
+    mem_limit: 300m
+    network_mode: host
+    command: ["-c", "listen_addresses=127.0.0.1", "-c", "port=35432", "-c", "max_connections=1000"]
+    volumes:
+      - gradeup-postgres-data:/var/lib/postgresql
+    environment:
+      # Пароль для пользователя postgres.
+      POSTGRES_PASSWORD: 12345678
+
+  gradeup-redis:
+    image: gradeup-redis
+    container_name: gradeup-redis
+    restart: unless-stopped
+    mem_limit: 500m
+    command: redis-server /usr/local/etc/redis/redis.conf
+    network_mode: host
+
+  gradeup-keycloak:
+    image: gradeup-keycloak
+    container_name: gradeup-keycloak
+    restart: unless-stopped
+    mem_limit: 1.5g
+    network_mode: host
+    command:
+      - start-dev
+    environment:
+      # Логин временного админа.
+      KC_BOOTSTRAP_ADMIN_USERNAME: temp_admin
+
+      # Пароль временного админа.
+      KC_BOOTSTRAP_ADMIN_PASSWORD: 12345678
+
+  gradeup-nginx:
+    image: gradeup-nginx
+    container_name: gradeup-nginx
+    restart: unless-stopped
+    mem_limit: 500m
+    network_mode: host
+
+  gradeup-minio:
+    image: minio/minio:latest
+    container_name: gradeup-minio
+    restart: unless-stopped
+    mem_limit: 500m
+    network_mode: host
+    command: ["server", "/data", "--address", ":39000", "--console-address", ":39001"]
+    volumes:
+      - ./minio-data:/data
+    environment:
+      # Логин админа.
+      MINIO_ROOT_USER: admin
+
+      # Пароль админа.
+      MINIO_ROOT_PASSWORD: 12345678
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:39000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Создаёт бакет.
+  gradeup-minio-init:
+    image: minio/mc:latest
+    container_name: gradeup-minio-init
+    depends_on:
+      gradeup-minio:
+        condition: service_healthy
+    network_mode: host
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://127.0.0.1:9000 admin 12345678;
+      mc mb local/gradeup --ignore-existing;
+      mc anonymous set download local/gradeup;
+      exit 0;
+      "
