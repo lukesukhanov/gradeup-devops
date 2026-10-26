@@ -53,7 +53,14 @@ services:
     restart: unless-stopped
     mem_limit: 500m
     network_mode: host
-    command: ["server", "/data", "--address", ":39000", "--console-address", ":39001"]
+    command: [
+      "server",
+      "/data",
+      "--address",
+      "127.0.0.1:39000",
+      "--console-address",
+      "127.0.0.1:39001"
+    ]
     volumes:
       - ./minio-data:/data
     environment:
