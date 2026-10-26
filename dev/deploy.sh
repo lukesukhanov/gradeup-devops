@@ -33,7 +33,7 @@ cd keycloak
 docker build -t gradeup-keycloak .
 cd ..
 
-docker volume create gradeup-postgres
+docker volume create gradeup-postgres-data
 docker compose up -d
 
 sleep 2s

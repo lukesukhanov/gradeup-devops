@@ -79,7 +79,7 @@ services:
     network_mode: host
     entrypoint: >
       /bin/sh -c "
-      mc alias set local http://127.0.0.1:9000 admin 12345678;
+      mc alias set local http://127.0.0.1:39000 admin 12345678;
       mc mb local/gradeup --ignore-existing;
       mc anonymous set download local/gradeup;
       exit 0;

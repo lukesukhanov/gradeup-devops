@@ -10,3 +10,6 @@ users.acl
 
 # TLS.
 tls/
+
+# Claude.
+CLAUDE.md
