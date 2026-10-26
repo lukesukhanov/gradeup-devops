@@ -1,3 +1,5 @@
+name: gradeup
+
 volumes:
   gradeup-postgres-data:
     name: gradeup-postgres-data
