@@ -34,8 +34,6 @@ docker build -t gradeup-keycloak .
 cd ..
 
 docker volume create gradeup-postgres-data
-
-# keycloak.
 docker compose up -d --wait gradeup-postgres
 
 # Настройка keycloak в postgres.
