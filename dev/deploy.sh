@@ -1,0 +1,47 @@
+#!/bin/bash
+
+./purge.sh
+
+# Redis.
+cd redis
+docker build -t gradeup-redis .
+cd ..
+
+mkdir tls
+
+# Nginx.
+openssl req \
+  -x509 \
+  -newkey rsa:4096 \
+  -sha256 \
+  -days 99999 \
+  -nodes \
+  -keyout ./tls/gradeup_ru.key \
+  -out ./tls/gradeup_ru.crt \
+  -subj "/CN=gradeup.ru" \
+  -addext "subjectAltName = DNS:gradeup.ru"
+cp  ./tls/gradeup_ru.key ./nginx/gradeup_ru.key
+cp  ./tls/gradeup_ru.crt ./nginx/gradeup_ru.crt
+cd nginx
+docker build -t gradeup-nginx .
+rm gradeup_ru.key
+rm gradeup_ru.crt
+cd ..
+
+# Keycloak.
+cd keycloak
+docker build -t gradeup-keycloak .
+cd ..
+
+docker volume create gradeup-postgres
+docker compose up -d
+
+sleep 2s
+
+# Настройка keycloak в postgres.
+docker exec -i gradeup-postgres sh <<'EOF'
+psql --port=35432 -U postgres -d postgres -c "CREATE DATABASE keycloak OWNER postgres CONNECTION LIMIT 50;"
+psql --port=35432 -U postgres -d keycloak -c "CREATE ROLE keycloak LOGIN CONNECTION LIMIT 10 PASSWORD '12345678';"
+psql --port=35432 -U postgres -d keycloak -c "GRANT CREATE ON DATABASE keycloak TO keycloak;"
+psql --port=35432 -U postgres -d keycloak -c "GRANT CREATE, USAGE ON SCHEMA public TO keycloak;"
+EOF
