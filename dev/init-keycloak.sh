@@ -170,7 +170,7 @@ docker exec -i gradeup-keycloak sh <<'EOF'
   -s 'redirectUris=["https://gradeup.ru:3443/api/v1/oidc/callback"]' \
   -s 'attributes."pkce.code.challenge.method"=S256' \
   -s 'attributes."dpop.bound.access.tokens"=false' \
-  -s 'attributes."backchannel.logout.url"=http://127.0.0.1:30100/api/v1/oidc/backchannelLogout' \
+  -s 'attributes."backchannel.logout.url"=http://127.0.0.1:30100/api/v1/oidc/backchannel-logout' \
   -s 'attributes."backchannel.logout.session.required"=true' \
   -s 'attributes."backchannel.logout.revoke.offline.tokens"=true' \
 && GRADEUP_AUTH_CLIENT_ID=$( \
