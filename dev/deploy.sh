@@ -36,7 +36,7 @@ cd ..
 docker volume create gradeup-postgres-data
 docker compose up -d --wait gradeup-postgres
 
-# Настройка keycloak в postgres.
+# Настройка postgres для keycloak.
 docker exec -i gradeup-postgres sh <<'EOF'
 psql --port=35432 -U postgres -d postgres -c "CREATE DATABASE keycloak OWNER postgres CONNECTION LIMIT 50;"
 psql --port=35432 -U postgres -d keycloak -c "CREATE ROLE keycloak LOGIN CONNECTION LIMIT 10 PASSWORD '12345678';"
@@ -44,7 +44,7 @@ psql --port=35432 -U postgres -d keycloak -c "GRANT CREATE ON DATABASE keycloak 
 psql --port=35432 -U postgres -d keycloak -c "GRANT CREATE, USAGE ON SCHEMA public TO keycloak;"
 EOF
 
-# Настройка сервиса gradeup-learning в postgres.
+# Настройка postgres для сервиса gradeup-learning.
 docker exec -i gradeup-postgres sh <<'EOF'
 psql --port=35432 -U postgres -d postgres -c "CREATE DATABASE gradeup_learning OWNER postgres CONNECTION LIMIT 50;"
 psql --port=35432 -U postgres -d gradeup_learning -c "CREATE ROLE gradeup_learning LOGIN CONNECTION LIMIT 50 PASSWORD '12345678';"
