@@ -1,7 +1,7 @@
 Из папки проекта:
-scp ./gradeup-devops/prod/bootstrap.sh root@188.120.244.59:/tmp/
+scp -r ./gradeup-devops/prod/ root@188.120.244.59:/opt/gradeup-prod
 ssh root@188.120.244.59
-USER_NAME=root bash /tmp/bootstrap.sh
+USER_NAME=root bash /opt/gradeup-prod/bootstrap.sh
 
 cd shared \
 && ./gradlew publishToMavenLocal \
@@ -21,3 +21,11 @@ scp auth/app/build/libs/app-0.0.0-SNAPSHOT.jar root@188.120.244.59:/opt/gradeup/
 scp web-bff/app/build/libs/app-0.0.0-SNAPSHOT.jar root@188.120.244.59:/opt/gradeup/web-bff.jar
 scp gradeup-learning/app/build/libs/app-0.0.0-SNAPSHOT.jar root@188.120.244.59:/opt/gradeup/gradeup-learning.jar
 rsync -a --delete gradeup-ui/dist/gradeup-ui/browser/ root@188.120.244.59:/var/www/gradeup1.ru/
+
+ssh root@188.120.244.59
+ufw delete allow 1500/tcp \
+&& cd /opt/gradeup-prod \
+&& chmod +x init-secrets.sh setup-nginx.sh deploy.sh postgres/init/*.sh \
+&& ./init-secrets.sh \
+&& ./setup-nginx.sh \
+&& ./deploy.sh
