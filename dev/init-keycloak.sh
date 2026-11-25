@@ -1,5 +1,49 @@
 #!/bin/bash
 
+set -euo pipefail
+
+SITE_URL="${SITE_URL:-https://gradeup1.ru}"
+SITE_URL="${SITE_URL%/}"
+KC_SERVER="http://127.0.0.1:38080"
+
+log() { printf '\033[1;34m[keycloak]\033[0m %s\n' "$*"; }
+
+for _ in $(seq 1 60); do
+  curl --noproxy '*' -fsS "$KC_SERVER/realms/master" >/dev/null 2>&1 && break
+  sleep 1
+done
+
+if ! curl --noproxy '*' -fsS "$KC_SERVER/realms/master" >/dev/null 2>&1; then
+  echo "Keycloak не отвечает на $KC_SERVER" >&2
+  exit 1
+fi
+
+if curl --noproxy '*' -fsS "$KC_SERVER/realms/gradeup" >/dev/null 2>&1; then
+  log "realm gradeup уже существует: обновляю URL клиента gradeup_auth"
+  docker exec -i -e SITE_URL="$SITE_URL" gradeup-keycloak sh <<'EOF'
+set -e
+K=/opt/keycloak/bin/kcadm.sh
+$K config credentials \
+  --server http://127.0.0.1:38080 \
+  --realm master \
+  --user master_admin \
+  --password 12345678
+CLIENT_ID=$($K get clients \
+  -r gradeup \
+  --format csv \
+  --noquotes \
+  --fields id,clientId \
+  | grep "gradeup_auth" \
+  | cut -d',' -f1)
+$K update clients/$CLIENT_ID \
+  -r gradeup \
+  -s "webOrigins=[\"$SITE_URL\"]" \
+  -s "redirectUris=[\"$SITE_URL/api/v1/oidc/callback\"]"
+EOF
+  log "URL клиента gradeup_auth обновлены: $SITE_URL"
+  exit 0
+fi
+
 # Создание админа на master реалме.
 docker exec -i gradeup-keycloak sh <<'EOF'
 /opt/keycloak/bin/kcadm.sh config credentials \
@@ -121,7 +165,7 @@ docker exec -i gradeup-keycloak sh <<'EOF'
 EOF
 
 # Создание клиента gradeup_auth на реалме gradeup.
-docker exec -i gradeup-keycloak sh <<'EOF'
+docker exec -i -e SITE_URL="$SITE_URL" gradeup-keycloak sh <<'EOF'
 /opt/keycloak/bin/kcadm.sh config credentials \
   --server http://127.0.0.1:38080 \
   --realm gradeup \
@@ -166,8 +210,8 @@ docker exec -i gradeup-keycloak sh <<'EOF'
   -s serviceAccountsEnabled=false \
   -s consentRequired=false \
   -s frontchannelLogout=false \
-  -s 'webOrigins=["https://gradeup1.ru"]' \
-  -s 'redirectUris=["https://gradeup1.ru/api/v1/oidc/callback"]' \
+  -s "webOrigins=[\"$SITE_URL\"]" \
+  -s "redirectUris=[\"$SITE_URL/api/v1/oidc/callback\"]" \
   -s 'attributes."pkce.code.challenge.method"=S256' \
   -s 'attributes."dpop.bound.access.tokens"=false' \
   -s 'attributes."backchannel.logout.url"=http://127.0.0.1:30100/api/v1/oidc/backchannel-logout' \

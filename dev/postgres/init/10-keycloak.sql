@@ -1,0 +1,17 @@
+SELECT 'CREATE DATABASE keycloak OWNER postgres CONNECTION LIMIT 50'
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'keycloak')\gexec
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'keycloak') THEN
+    CREATE ROLE keycloak LOGIN CONNECTION LIMIT 10 PASSWORD '12345678';
+  ELSE
+    ALTER ROLE keycloak LOGIN CONNECTION LIMIT 10 PASSWORD '12345678';
+  END IF;
+END
+$$;
+
+\connect keycloak
+
+GRANT CREATE ON DATABASE keycloak TO keycloak;
+GRANT CREATE, USAGE ON SCHEMA public TO keycloak;
