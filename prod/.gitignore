@@ -4,3 +4,6 @@
 secrets/
 *.key
 *.crt
+keycloak/import/gradeup-realm.json
+postgres-data/
+minio-data/
