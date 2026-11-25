@@ -2,12 +2,13 @@
 #
 # Базовая настройка чистого Ubuntu 24.04 под GradeUp.
 #
-# Запускать под root после создания пользователя gradeup и добавления SSH-ключа.
-# Скрипт не отключает вход root и по паролю: это делается вручную по README после
-# проверки, что вход под gradeup по ключу и sudo работают.
+# Запускать под root. Для варианта с отдельным пользователем — после создания gradeup
+# и добавления SSH-ключа. Скрипт не отключает вход root и по паролю: это делается вручную
+# по README после проверки, что вход под gradeup по ключу и sudo работают.
 #
 # Использование:
-#   sudo bash bootstrap.sh
+#   sudo bash bootstrap.sh              # пользователь gradeup
+#   USER_NAME=root bash bootstrap.sh    # всё под root, без отдельного пользователя
 #
 # Переменные:
 #   USER_NAME        пользователь-администратор (по умолчанию gradeup)
@@ -36,6 +37,10 @@ die() { printf '\033[1;31m[bootstrap]\033[0m %s\n' "$*" >&2; exit 1; }
 [[ ${VERSION_ID:-} == 24.04 ]] || warn "скрипт проверен на Ubuntu 24.04, у тебя ${VERSION_ID:-?}"
 
 id "$USER_NAME" >/dev/null 2>&1 || die "пользователь $USER_NAME не найден; создай его по README"
+
+if [[ "$USER_NAME" == root ]]; then
+  log "Режим root: отдельный пользователь и группа docker не используются"
+fi
 
 export DEBIAN_FRONTEND=noninteractive
 
@@ -115,7 +120,10 @@ EOF
 
 systemctl enable --now docker >/dev/null
 systemctl restart docker
-usermod -aG docker "$USER_NAME"
+
+if [[ "$USER_NAME" != root ]]; then
+  usermod -aG docker "$USER_NAME"
+fi
 
 log "Java 25"
 if ! java -version 2>&1 | grep -q 'version "25'; then
@@ -135,14 +143,28 @@ fi
 java -version
 
 log "fail2ban и unattended-upgrades"
+cat >/etc/fail2ban/jail.d/gradeup-sshd.local <<'EOF'
+[sshd]
+enabled = true
+backend = systemd
+maxretry = 5
+findtime = 10m
+bantime = 1h
+EOF
+
 systemctl enable --now fail2ban >/dev/null 2>&1 || warn "fail2ban не запустился"
+systemctl restart fail2ban >/dev/null 2>&1 || warn "fail2ban не перезапустился"
 systemctl enable --now unattended-upgrades >/dev/null 2>&1 ||
   warn "unattended-upgrades не запустился"
 
 log "Готово"
-log "Перезайди в SSH, чтобы применилась группа docker."
-log "Проверь: docker run --rm hello-world && java -version"
-log "SSH-пароль и root-вход НЕ отключены — сделай это по README после проверки ключа."
+if [[ "$USER_NAME" == root ]]; then
+  log "Проверь: docker run --rm hello-world && java -version"
+else
+  log "Перезайди в SSH, чтобы применилась группа docker."
+  log "Проверь: docker run --rm hello-world && java -version"
+fi
+log "SSH-пароль и root-вход НЕ отключены — это отдельный шаг README."
 
 if [[ -f /var/run/reboot-required ]]; then
   warn "Требуется перезагрузка: sudo reboot"

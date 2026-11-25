@@ -1,0 +1,3 @@
+scp bootstrap.sh root@188.120.244.59:/tmp/
+ssh root@188.120.244.59
+USER_NAME=root bash /tmp/bootstrap.sh
