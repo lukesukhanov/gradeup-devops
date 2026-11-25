@@ -80,6 +80,10 @@ init_db() {
   done
 }
 
+init_master_admin() {
+  ./keycloak/init-master-admin.sh
+}
+
 ensure_realm() {
   local i
   for i in $(seq 1 30); do
@@ -98,6 +102,7 @@ main() {
   mapfile -t services < <(compose config --services | grep -vx gradeup-minio-init)
   compose up -d --build --wait "${services[@]}"
   compose up -d gradeup-minio-init
+  init_master_admin
   init_db
   ensure_realm
 }

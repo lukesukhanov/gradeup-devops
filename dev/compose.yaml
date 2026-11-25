@@ -65,7 +65,7 @@ services:
       timeout: 3s
       retries: 30
     environment:
-      KC_BOOTSTRAP_ADMIN_USERNAME: master_admin
+      KC_BOOTSTRAP_ADMIN_USERNAME: temp_admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: 12345678
 
   gradeup-nginx:
