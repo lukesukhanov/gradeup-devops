@@ -166,8 +166,8 @@ docker exec -i gradeup-keycloak sh <<'EOF'
   -s serviceAccountsEnabled=false \
   -s consentRequired=false \
   -s frontchannelLogout=false \
-  -s 'webOrigins=["https://gradeup.ru:3443"]' \
-  -s 'redirectUris=["https://gradeup.ru:3443/api/v1/oidc/callback"]' \
+  -s 'webOrigins=["https://gradeup1.ru"]' \
+  -s 'redirectUris=["https://gradeup1.ru/api/v1/oidc/callback"]' \
   -s 'attributes."pkce.code.challenge.method"=S256' \
   -s 'attributes."dpop.bound.access.tokens"=false' \
   -s 'attributes."backchannel.logout.url"=http://127.0.0.1:30100/api/v1/oidc/backchannel-logout' \

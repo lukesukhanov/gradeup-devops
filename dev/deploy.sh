@@ -16,16 +16,16 @@ openssl req \
   -sha256 \
   -days 99999 \
   -nodes \
-  -keyout ./tls/gradeup_ru.key \
-  -out ./tls/gradeup_ru.crt \
-  -subj "/CN=gradeup.ru" \
-  -addext "subjectAltName = DNS:gradeup.ru"
-cp  ./tls/gradeup_ru.key ./nginx/gradeup_ru.key
-cp  ./tls/gradeup_ru.crt ./nginx/gradeup_ru.crt
+  -keyout ./tls/gradeup1_ru.key \
+  -out ./tls/gradeup1_ru.crt \
+  -subj "/CN=gradeup1.ru" \
+  -addext "subjectAltName = DNS:gradeup1.ru"
+cp  ./tls/gradeup1_ru.key ./nginx/gradeup1_ru.key
+cp  ./tls/gradeup1_ru.crt ./nginx/gradeup1_ru.crt
 cd nginx
 docker build -t gradeup-nginx .
-rm gradeup_ru.key
-rm gradeup_ru.crt
+rm gradeup1_ru.key
+rm gradeup1_ru.crt
 cd ..
 
 # Keycloak.
