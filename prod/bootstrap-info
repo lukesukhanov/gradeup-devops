@@ -1,3 +1,23 @@
-scp bootstrap.sh root@188.120.244.59:/tmp/
+Из папки проекта:
+scp ./gradeup-devops/prod/bootstrap.sh root@188.120.244.59:/tmp/
 ssh root@188.120.244.59
 USER_NAME=root bash /tmp/bootstrap.sh
+
+cd shared \
+&& ./gradlew publishToMavenLocal \
+&& cd ../auth \
+&& ./gradlew :shared:publishToMavenLocal \
+&& cd ../auth \
+&& ./gradlew :app:bootJar \
+&& cd ../web-bff \
+&& ./gradlew :app:bootJar \
+&& cd ../gradeup-learning \
+&& ./gradlew :app:bootJar \
+&& cd ../gradeup-ui && npm ci && npm run build \
+&& cd ..
+
+ssh root@188.120.244.59 'mkdir -p /opt/gradeup /var/www/gradeup1.ru /etc/gradeup'
+scp auth/app/build/libs/app-0.0.0-SNAPSHOT.jar root@188.120.244.59:/opt/gradeup/auth.jar
+scp web-bff/app/build/libs/app-0.0.0-SNAPSHOT.jar root@188.120.244.59:/opt/gradeup/web-bff.jar
+scp gradeup-learning/app/build/libs/app-0.0.0-SNAPSHOT.jar root@188.120.244.59:/opt/gradeup/gradeup-learning.jar
+rsync -a --delete gradeup-ui/dist/gradeup-ui/browser/ root@188.120.244.59:/var/www/gradeup1.ru/
