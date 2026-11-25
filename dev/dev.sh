@@ -5,9 +5,8 @@
 #   ./dev.sh up [service...]      поднять/обновить стек (по умолчанию — весь)
 #   ./dev.sh down                 остановить контейнеры, данные сохранить
 #   ./dev.sh reset [--hard]       снести образы и контейнеры, затем поднять заново
-#   ./dev.sh init                 применить init-скрипты БД и настроить Keycloak
+#   ./dev.sh init                 применить init-скрипты БД и проверить realm
 #   ./dev.sh init-db              применить init-скрипты БД
-#   ./dev.sh init-keycloak        создать/обновить realm и клиента Keycloak
 #   ./dev.sh cert                 перевыпустить самоподписанный сертификат
 #   ./dev.sh restart [service...] перезапустить контейнеры
 #   ./dev.sh logs [service...]    смотреть логи
@@ -100,6 +99,11 @@ ensure_prereqs() {
   if ! grep -q "server_name $SITE_HOST;" nginx/nginx.conf; then
     warn "nginx.conf: server_name не совпадает с SITE_HOST=$SITE_HOST"
   fi
+
+  if [[ -f keycloak/import/gradeup-realm.json ]] &&
+    ! grep -q "$SITE_URL/api/v1/oidc/callback" keycloak/import/gradeup-realm.json; then
+    warn "realm JSON не содержит redirect $SITE_URL/api/v1/oidc/callback: поправьте файл и пересоздайте Keycloak"
+  fi
 }
 
 init_db() {
@@ -111,8 +115,15 @@ init_db() {
   log "базы и роли Postgres применены"
 }
 
-init_keycloak() {
-  SITE_URL="$SITE_URL" ./init-keycloak.sh
+ensure_realm() {
+  local i
+  for i in $(seq 1 30); do
+    if curl --noproxy '*' -fsS http://127.0.0.1:38080/realms/gradeup >/dev/null 2>&1; then
+      return
+    fi
+    sleep 1
+  done
+  die "realm gradeup не импортирован: проверьте keycloak/import/gradeup-realm.json и логи gradeup-keycloak"
 }
 
 up_all() {
@@ -123,8 +134,8 @@ up_all() {
   # Одноразовый job: --wait считает его упавшим, поэтому запускаем отдельно.
   compose up -d gradeup-minio-init
 
+  ensure_realm
   init_db
-  init_keycloak
 }
 
 cmd_up() {
@@ -140,19 +151,13 @@ cmd_init() {
   ensure_prereqs
   compose up -d --wait gradeup-postgres gradeup-keycloak
   init_db
-  init_keycloak
+  ensure_realm
 }
 
 cmd_init_db() {
   ensure_prereqs
   compose up -d --wait gradeup-postgres
   init_db
-}
-
-cmd_init_keycloak() {
-  ensure_prereqs
-  compose up -d --wait gradeup-keycloak
-  init_keycloak
 }
 
 cmd_down() {
@@ -197,7 +202,7 @@ cmd_ps() {
 }
 
 usage() {
-  sed -n '3,16p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '3,15p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 case "${1:-}" in
@@ -217,9 +222,6 @@ case "${1:-}" in
     ;;
   init-db)
     cmd_init_db
-    ;;
-  init-keycloak)
-    cmd_init_keycloak
     ;;
   cert)
     cmd_cert

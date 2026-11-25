@@ -56,13 +56,16 @@ services:
     network_mode: host
     command:
       - start-dev
+      - --import-realm
+    volumes:
+      - ./keycloak/import:/opt/keycloak/data/import:ro
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/38080"]
       interval: 5s
       timeout: 3s
       retries: 30
     environment:
-      KC_BOOTSTRAP_ADMIN_USERNAME: temp_admin
+      KC_BOOTSTRAP_ADMIN_USERNAME: master_admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: 12345678
 
   gradeup-nginx:
