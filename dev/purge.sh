@@ -16,3 +16,5 @@ if [[ -d minio-data ]]; then
     postgres:18.6 \
     -c 'rm -rf /data/* /data/.[!.]* /data/..?*'
 fi
+
+rm -rf tls
