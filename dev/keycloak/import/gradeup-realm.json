@@ -763,10 +763,10 @@
       "clientAuthenticatorType": "client-secret",
       "secret": "12345678",
       "redirectUris": [
-        "https://gradeup1.ru/api/v1/oidc/callback"
+        "https://dev.gradeup1.ru/api/v1/oidc/callback"
       ],
       "webOrigins": [
-        "https://gradeup1.ru"
+        "https://dev.gradeup1.ru"
       ],
       "notBefore": 0,
       "bearerOnly": false,

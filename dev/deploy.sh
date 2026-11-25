@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 
-# Переменные окружения: SITE_URL (по умолчанию https://gradeup1.ru).
+# Переменные окружения: SITE_URL (по умолчанию https://dev.gradeup1.ru).
 
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-SITE_URL="${SITE_URL:-https://gradeup1.ru}"
+SITE_URL="${SITE_URL:-https://dev.gradeup1.ru}"
 SITE_URL="${SITE_URL%/}"
 site_hostport="${SITE_URL#*://}"
 SITE_HOST="${site_hostport%%/*}"
 SITE_HOST="${SITE_HOST%%:*}"
 TLS_DIR="tls"
-TLS_CERT="$TLS_DIR/gradeup1_ru.crt"
-TLS_KEY="$TLS_DIR/gradeup1_ru.key"
+TLS_CERT="$TLS_DIR/dev_gradeup1_ru.crt"
+TLS_KEY="$TLS_DIR/dev_gradeup1_ru.key"
 
 die() {
   printf '\033[1;31m[rebuild]\033[0m %s\n' "$*" >&2
