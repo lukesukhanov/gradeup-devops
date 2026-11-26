@@ -9,7 +9,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 ENV_DIR="/etc/gradeup/env"
 ENV_FILE="$ENV_DIR/.env"
 KEYCLOAK_REALM_FILE="keycloak/import/gradeup-realm.json"
-KEYCLOAK_REALM_TEMPLATE="keycloak/import/gradeup-realm.template.json"
+KEYCLOAK_REALM_TEMPLATE="keycloak/realm/gradeup-realm.template.json"
 REDIS_ACL_FILE="redis/users.acl"
 REDIS_ACL_TEMPLATE="redis/users.acl.template"
 
@@ -118,6 +118,7 @@ log "Рендерю реалм для Keycloak"
 sed -e "s#__OIDC_CLIENT_SECRET__#${OIDC_CLIENT_SECRET}#g" \
   -e "s#__SMTP_NO_REPLY_PASSWORD__#${SMTP_NO_REPLY_PASSWORD}#g" \
   "$KEYCLOAK_REALM_TEMPLATE" >"$KEYCLOAK_REALM_FILE"
+rm -f keycloak/import/gradeup-realm.template.json
 chmod 644 "$KEYCLOAK_REALM_FILE"
 
 log "Рендерю Redis ACL"
