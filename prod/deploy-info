@@ -18,9 +18,8 @@ scp web-bff/app/build/libs/app-0.0.0-SNAPSHOT.jar root@188.120.244.59:/opt/grade
 scp gradeup-learning/app/build/libs/app-0.0.0-SNAPSHOT.jar root@188.120.244.59:/opt/gradeup/app/gradeup-learning.jar
 rsync -a --delete gradeup-ui/dist/gradeup-ui/browser/ root@188.120.244.59:/var/www/gradeup1.ru/
 
-ssh root@188.120.244.59 'ufw --force delete allow 1500/tcp || true \
-  && cd /opt/gradeup/scripts \
-  && chmod +x deploy.sh firewall.sh init-secrets.sh postgres/init/*.sh nginx/setup.sh \
+ssh root@188.120.244.59 'cd /opt/gradeup/scripts \
+  && chmod +x bootstrap.sh deploy.sh firewall.sh init-secrets.sh postgres/init/*.sh nginx/setup.sh \
   && ./bootstrap.sh \
   && SMTP_NO_REPLY_PASSWORD=<...> ./init-secrets.sh \
   && nginx/setup.sh \
