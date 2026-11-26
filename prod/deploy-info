@@ -22,6 +22,6 @@ ssh root@188.120.244.59 'ufw --force delete allow 1500/tcp || true \
   && cd /opt/gradeup/scripts \
   && chmod +x deploy.sh firewall.sh init-secrets.sh postgres/init/*.sh nginx/setup.sh \
   && ./bootstrap.sh \
-  && SMTP_PASSWORD=<...> ./init-secrets.sh \
+  && SMTP_NO_REPLY_PASSWORD=<...> ./init-secrets.sh \
   && nginx/setup.sh \
   && ./deploy.sh'
