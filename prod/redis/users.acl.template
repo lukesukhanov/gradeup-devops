@@ -1,5 +1,22 @@
 user default off
 user admin on >__REDIS_ADMIN_PASSWORD__ ~* &* +@all
-user gradeup_auth on >__REDIS_GRADEUP_AUTH_PASSWORD__ ~userSession ~oidcProcess ~oidcSessionUserSession ~userSessionLock:* +@all -@admin -@dangerous
-user gradeup_web_bff on >__REDIS_GRADEUP_WEB_BFF_PASSWORD__ ~userSession ~oidcProcess ~oidcSessionUserSession ~userSessionLock:* +@all -@admin -@dangerous
-user healthchecker on >__REDIS_HEALTHCHECKER_PASSWORD__ ~userSession ~oidcProcess ~oidcSessionUserSession ~userSessionLock:* +@all -@admin -@dangerous
+user gradeup_auth on >__REDIS_GRADEUP_AUTH_PASSWORD__ \
+  ~oidcProcess \
+  ~oidcSessionUserSession \
+  ~userSession \
+  ~userSessionLock:* \
+  +client|setinfo \
+  +del \
+  +eval \
+  +get \
+  +hdel \
+  +hello \
+  +hget \
+  +hsetex \
+  +set
+user gradeup_web_bff on >__REDIS_GRADEUP_WEB_BFF_PASSWORD__ \
+  ~userSession \
+  +client|setinfo \
+  +hello \
+  +hget
+user healthchecker on >__REDIS_HEALTHCHECKER_PASSWORD__ +ping
