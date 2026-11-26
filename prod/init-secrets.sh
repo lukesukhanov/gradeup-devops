@@ -23,7 +23,7 @@ render_redis_acl() {
     -e "s#__REDIS_GRADEUP_WEB_BFF_PASSWORD__#${REDIS_GRADEUP_WEB_BFF_PASSWORD}#g" \
     -e "s#__REDIS_HEALTHCHECKER_PASSWORD__#${REDIS_HEALTHCHECKER_PASSWORD}#g" \
     "$REDIS_ACL_TEMPLATE" >"$REDIS_ACL_FILE"
-  chmod 640 "$REDIS_ACL_FILE"
+  chmod 644 "$REDIS_ACL_FILE"
 }
 
 [[ ${EUID} -eq 0 ]] || die "Нужно запускать под root"
@@ -118,7 +118,7 @@ log "Рендерю реалм для Keycloak"
 sed -e "s#__OIDC_CLIENT_SECRET__#${OIDC_CLIENT_SECRET}#g" \
   -e "s#__SMTP_NO_REPLY_PASSWORD__#${SMTP_NO_REPLY_PASSWORD}#g" \
   "$KEYCLOAK_REALM_TEMPLATE" >"$KEYCLOAK_REALM_FILE"
-chmod 640 "$KEYCLOAK_REALM_FILE"
+chmod 644 "$KEYCLOAK_REALM_FILE"
 
 log "Рендерю Redis ACL"
 render_redis_acl

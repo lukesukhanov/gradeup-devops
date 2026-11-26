@@ -29,7 +29,7 @@ sed -e "s#__OIDC_CLIENT_SECRET__#${OIDC_CLIENT_SECRET}#g" \
   -e "s#__SMTP_NO_REPLY_PASSWORD__#${SMTP_NO_REPLY_PASSWORD}#g" \
   keycloak/import/gradeup-realm.template.json \
   >keycloak/import/gradeup-realm.json
-chmod 640 keycloak/import/gradeup-realm.json
+chmod 644 keycloak/import/gradeup-realm.json
 
 log "Рендерю Redis ACL"
 sed -e "s#__REDIS_ADMIN_PASSWORD__#${REDIS_ADMIN_PASSWORD}#g" \
@@ -38,7 +38,7 @@ sed -e "s#__REDIS_ADMIN_PASSWORD__#${REDIS_ADMIN_PASSWORD}#g" \
   -e "s#__REDIS_HEALTHCHECKER_PASSWORD__#${REDIS_HEALTHCHECKER_PASSWORD}#g" \
   redis/users.acl.template \
   >redis/users.acl
-chmod 640 redis/users.acl
+chmod 644 redis/users.acl
 
 log "Устанавливаю systemd юниты"
 install -m 0644 systemd/*.service /etc/systemd/system/
