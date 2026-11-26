@@ -8,7 +8,7 @@ gradeup-realm.json
 keycloak.conf
 minio-data/
 postgres-data/
-redis.conf
+dev/redis/redis.conf
 secrets/
 tls/
 users.acl
