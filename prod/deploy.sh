@@ -53,7 +53,7 @@ docker compose --env-file "$ENV_FILE" up -d --wait \
   gradeup-keycloak gradeup-minio gradeup-postgres gradeup-redis
 
 log "Создаю бакет MinIO"
-docker compose --env-file "$ENV_FILE" up -d gradeup-minio-init
+docker compose --env-file "$ENV_FILE" run --rm gradeup-minio-init
 
 log "Жду импорт реалма gradeup"
 for _ in $(seq 1 60); do
