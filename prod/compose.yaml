@@ -13,7 +13,7 @@ networks:
 
 services:
   gradeup-keycloak:
-    image: quay.io/keycloak/keycloak:26.8.1
+    image: quay.io/keycloak/keycloak:26.8.2
     container_name: gradeup-keycloak
     command: ["start", "--import-realm"]
     depends_on:
