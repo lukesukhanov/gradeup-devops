@@ -1987,6 +1987,7 @@
   "dockerAuthenticationFlow": "docker auth",
   "duplicateEmailsAllowed": false,
   "editUsernameAllowed": false,
+  "emailTheme": "gradeup",
   "enabled": true,
   "enabledEventTypes": [],
   "eventsEnabled": true,
