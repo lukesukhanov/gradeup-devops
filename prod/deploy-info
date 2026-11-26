@@ -1,5 +1,3 @@
-ssh root@188.120.244.59 'mkdir -p /opt/gradeup/app /var/www/gradeup1.ru /etc/gradeup'
-
 cd shared \
   && ./gradlew publishToMavenLocal \
   && cd ../auth \
@@ -16,7 +14,6 @@ scp -r ./gradeup-devops/prod/ root@188.120.244.59:/opt/gradeup/scripts
 scp auth/app/build/libs/app-0.0.0-SNAPSHOT.jar root@188.120.244.59:/opt/gradeup/app/auth.jar
 scp web-bff/app/build/libs/app-0.0.0-SNAPSHOT.jar root@188.120.244.59:/opt/gradeup/app/web-bff.jar
 scp gradeup-learning/app/build/libs/app-0.0.0-SNAPSHOT.jar root@188.120.244.59:/opt/gradeup/app/gradeup-learning.jar
-rsync -a --delete gradeup-ui/dist/gradeup-ui/browser/ root@188.120.244.59:/var/www/gradeup1.ru/
 
 ssh root@188.120.244.59 'cd /opt/gradeup/scripts \
   && chmod +x bootstrap.sh deploy.sh firewall.sh init-secrets.sh postgres/init/*.sh nginx/setup.sh \
@@ -24,3 +21,5 @@ ssh root@188.120.244.59 'cd /opt/gradeup/scripts \
   && SMTP_NO_REPLY_PASSWORD=<...> ./init-secrets.sh \
   && nginx/setup.sh \
   && ./deploy.sh'
+
+rsync -a --delete gradeup-ui/dist/gradeup-ui/browser/ root@188.120.244.59:/var/www/gradeup1.ru/
