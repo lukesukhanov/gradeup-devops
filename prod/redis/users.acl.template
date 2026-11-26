@@ -1,2 +1,4 @@
 user default off
-user gradeup on >__REDIS_PASSWORD__ ~* +@all
+user admin on >__REDIS_ADMIN_PASSWORD__ ~* &* +@all
+user gradeup on >__REDIS_GRADEUP_AUTH_PASSWORD__ ~userSession ~oidcProcess ~oidcSessionUserSession ~userSessionLock:* +@all -@admin -@dangerous
+user gradeup on >__REDIS_GRADEUP_WEB_BFF_PASSWORD__ ~userSession ~oidcProcess ~oidcSessionUserSession ~userSessionLock:* +@all -@admin -@dangerous
