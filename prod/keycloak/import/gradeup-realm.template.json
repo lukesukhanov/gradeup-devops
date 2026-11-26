@@ -8,7 +8,7 @@
   "accountTheme": "gradeup",
   "actionTokenGeneratedByAdminLifespan": 43200,
   "actionTokenGeneratedByUserLifespan": 300,
-  "adminEventsDetailsEnabled": false,
+  "adminEventsDetailsEnabled": true,
   "adminEventsEnabled": true,
   "adminPermissionsEnabled": false,
   "adminTheme": "gradeup",
