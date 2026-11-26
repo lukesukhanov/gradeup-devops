@@ -126,6 +126,3 @@ systemctl enable --now unattended-upgrades >/dev/null 2>&1 ||
   warn "unattended-upgrades не запустился"
 
 log "Готово"
-if [[ -f /var/run/reboot-required ]]; then
-  warn "Требуется перезагрузка: sudo reboot"
-fi
