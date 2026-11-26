@@ -52,8 +52,18 @@ server {
         return 200 "ok\n";
     }
 
-    location /realms/ {
+    location /realms/gradeup/ {
         proxy_pass http://127.0.0.1:8080;
+    }
+
+    location /realms/master/ {
+        allow 95.25.40.225;
+        deny all;
+        proxy_pass http://127.0.0.1:8080;
+    }
+
+    location /realms/ {
+        return 404;
     }
 
     location /admin/ {
