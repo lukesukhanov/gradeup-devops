@@ -4,7 +4,7 @@ cd shared \
   && ./gradlew publishToMavenLocal \
   && cd ../auth \
   && ./gradlew :shared:publishToMavenLocal \
-  && ./gradlew :aёpp:bootJar \
+  && ./gradlew :app:bootJar \
   && cd ../web-bff \
   && ./gradlew :app:bootJar \
   && cd ../gradeup-learning \
@@ -20,7 +20,7 @@ rsync -a --delete gradeup-ui/dist/gradeup-ui/browser/ root@188.120.244.59:/var/w
 
 ssh root@188.120.244.59 'ufw --force delete allow 1500/tcp || true \
   && cd /opt/gradeup/scripts \
-  && chmod +x init-secrets.sh setup-nginx.sh deploy.sh postgres/init/*.sh \
+  && chmod +x deploy.sh firewall.sh init-secrets.sh postgres/init/*.sh setup-nginx.sh \
   && ./bootstrap.sh \
   && ./init-secrets.sh \
   && ./setup-nginx.sh \
