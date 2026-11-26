@@ -1,0 +1,23 @@
+[Unit]
+After=network-online.target docker.service nginx.service
+Description=gradeup auth
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/gradeup/env/auth.env
+ExecStart=/usr/bin/java \
+  -Xms128m -Xmx320m -XX:MaxMetaspaceSize=160m \
+  -jar /opt/gradeup/app/auth.jar
+Group=root
+LimitNOFILE=65535
+Restart=always
+RestartSec=5
+SyslogIdentifier=gradeup-auth
+SuccessExitStatus=143
+TimeoutStopSec=30
+Type=simple
+User=root
+WorkingDirectory=/opt/gradeup/app
+
+[Install]
+WantedBy=multi-user.target

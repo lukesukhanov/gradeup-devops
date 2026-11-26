@@ -1,0 +1,23 @@
+[Unit]
+After=network-online.target docker.service nginx.service
+Description=GradeUp web-bff
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/gradeup/env/web-bff.env
+ExecStart=/usr/bin/java \
+  -Xms128m -Xmx256m -XX:MaxMetaspaceSize=160m \
+  -jar /opt/gradeup/app/web-bff.jar
+Group=root
+LimitNOFILE=65535
+Restart=always
+RestartSec=5
+SyslogIdentifier=gradeup-web-bff
+SuccessExitStatus=143
+TimeoutStopSec=30
+Type=simple
+User=root
+WorkingDirectory=/opt/gradeup/app
+
+[Install]
+WantedBy=multi-user.target
