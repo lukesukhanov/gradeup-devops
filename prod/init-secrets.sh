@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+# Переменные окружения:
+#   SMTP_PASSWORD - пароль от почтового ящика SMTP.
+
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -26,6 +29,9 @@ if [[ -f "$ENV_FILE" ]]; then
   die "$ENV_FILE уже существует; удали его вручную, если хочешь пересоздать секреты"
 fi
 
+[[ "$SMTP_PASSWORD" =~ ^[A-Za-z0-9._~-]+$ ]] ||
+  die "SMTP_PASSWORD: допустимы только A-Z, a-z, 0-9, . _ ~ -"
+
 umask 077
 mkdir -p "$ENV_DIR"
 
@@ -49,6 +55,7 @@ OIDC_CLIENT_SECRET=$OIDC_CLIENT_SECRET
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=$POSTGRES_PASSWORD
 REDIS_PASSWORD=$REDIS_PASSWORD
+SMTP_PASSWORD=$SMTP_PASSWORD
 EOF
 
 log "Создаю env-файлы приложений"
@@ -96,7 +103,9 @@ EOF
 chmod 600 "$ENV_FILE" "$ENV_DIR/auth.env" "$ENV_DIR/gradeup-learning.env" "$ENV_DIR/web-bff.env"
 
 log "Рендерю реалм для Keycloak"
-sed "s#__OIDC_CLIENT_SECRET__#${OIDC_CLIENT_SECRET}#g" "$KEYCLOAK_REALM_TEMPLATE" >"$KEYCLOAK_REALM_FILE"
+sed -e "s#__OIDC_CLIENT_SECRET__#${OIDC_CLIENT_SECRET}#g" \
+  -e "s#__SMTP_PASSWORD__#${SMTP_PASSWORD}#g" \
+  "$KEYCLOAK_REALM_TEMPLATE" >"$KEYCLOAK_REALM_FILE"
 chmod 644 "$KEYCLOAK_REALM_FILE"
 
 log "Рендерю Redis ACL"
