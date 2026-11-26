@@ -2,7 +2,6 @@
 
 set -euo pipefail
 
-ALLOWED_IP="95.25.40.225"
 SERVER_HOSTNAME="gradeup-prod"
 SWAP_SIZE="2G"
 TIMEZONE="Europe/Moscow"
@@ -54,11 +53,6 @@ ufw default allow outgoing >/dev/null
 ufw allow 22/tcp >/dev/null
 ufw allow 80/tcp >/dev/null
 ufw allow 443/tcp >/dev/null
-ufw allow from "$ALLOWED_IP" to any port 5432 proto tcp >/dev/null
-ufw allow from "$ALLOWED_IP" to any port 6379 proto tcp >/dev/null
-ufw allow from "$ALLOWED_IP" to any port 8080 proto tcp >/dev/null
-ufw allow from "$ALLOWED_IP" to any port 9000 proto tcp >/dev/null
-ufw allow from "$ALLOWED_IP" to any port 9001 proto tcp >/dev/null
 
 ufw --force enable >/dev/null
 ufw status verbose
