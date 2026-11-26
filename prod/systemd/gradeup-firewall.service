@@ -1,0 +1,15 @@
+[Unit]
+After=ufw.service
+Before=docker.service
+Description=GradeUp Docker firewall
+PartOf=docker.service
+Requires=docker.service
+
+[Service]
+Environment=ALLOWED_IP=95.25.40.225
+ExecStart=/bin/bash /opt/gradeup/scripts/firewall.sh
+RemainAfterExit=yes
+Type=oneshot
+
+[Install]
+WantedBy=multi-user.target
