@@ -1,15 +1,14 @@
-# Keycloak.
-keycloak.conf
-
-# Minio.
-minio-data/
-
-# Redis.
-redis.conf
-users.acl
-
-# TLS.
-tls/
-
-# ChatGPT.
+.env
+*.crt
+*.env
+!*.env.example
+*.key
 AGENTS.md
+gradeup-realm.json
+keycloak.conf
+minio-data/
+postgres-data/
+redis.conf
+secrets/
+tls/
+users.acl
