@@ -2596,7 +2596,7 @@
     "from": "no-reply@gradeup1.ru",
     "fromDisplayName": "GradeUp",
     "host": "smtp.timeweb.ru",
-    "password": "__SMTP_PASSWORD__",
+    "password": "__SMTP_NO_REPLY_PASSWORD__",
     "port": "465",
     "replyTo": "no-reply@gradeup1.ru",
     "ssl": "true",
