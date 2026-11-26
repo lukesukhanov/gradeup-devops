@@ -13,6 +13,7 @@
   "adminPermissionsEnabled": false,
   "adminTheme": "gradeup",
   "attributes": {
+    "adminEventsExpiration": "604800",
     "cibaAuthRequestedUserHint": "login_hint",
     "cibaBackchannelTokenDeliveryMode": "poll",
     "cibaExpiresIn": "120",
