@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 ENV_DIR="/etc/gradeup/env"
-ENV_FILE=".env"
+ENV_FILE="$ENV_DIR/.env"
 KEYCLOAK_REALM_FILE="keycloak/import/gradeup-realm.json"
 KEYCLOAK_REALM_TEMPLATE="keycloak/import/gradeup-realm.template.json"
 REDIS_ACL_FILE="redis/users.acl"
