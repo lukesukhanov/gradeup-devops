@@ -1,7 +1,7 @@
 [Unit]
 After=ufw.service
 Before=docker.service
-Description=GradeUp Docker firewall
+Description=GradeUp docker firewall
 PartOf=docker.service
 Requires=docker.service
 
