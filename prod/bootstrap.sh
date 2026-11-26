@@ -2,13 +2,13 @@
 
 set -euo pipefail
 
-TIMEZONE="Europe/Moscow"
 SERVER_HOSTNAME="gradeup-prod"
 SWAP_SIZE="2G"
+TIMEZONE="Europe/Moscow"
 
+die() { printf '\033[1;31m[bootstrap]\033[0m %s\n' "$*" >&2; exit 1; }
 log() { printf '\033[1;32m[bootstrap]\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m[bootstrap]\033[0m %s\n' "$*" >&2; }
-die() { printf '\033[1;31m[bootstrap]\033[0m %s\n' "$*" >&2; exit 1; }
 
 [[ ${EUID} -eq 0 ]] || die "Запускать можно только под root: sudo bash bootstrap.sh"
 [[ -f /etc/os-release ]] || die "Не найден /etc/os-release"
