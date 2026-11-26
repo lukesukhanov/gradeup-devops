@@ -1,16 +1,16 @@
 ssh root@188.120.244.59 'mkdir -p /opt/gradeup/app /var/www/gradeup1.ru /etc/gradeup'
 
 cd shared \
-&& ./gradlew publishToMavenLocal \
-&& cd ../auth \
-&& ./gradlew :shared:publishToMavenLocal \
-&& ./gradlew :aёpp:bootJar \
-&& cd ../web-bff \
-&& ./gradlew :app:bootJar \
-&& cd ../gradeup-learning \
-&& ./gradlew :app:bootJar \
-&& cd ../gradeup-ui && npm ci && npm run build \
-&& cd ..
+  && ./gradlew publishToMavenLocal \
+  && cd ../auth \
+  && ./gradlew :shared:publishToMavenLocal \
+  && ./gradlew :aёpp:bootJar \
+  && cd ../web-bff \
+  && ./gradlew :app:bootJar \
+  && cd ../gradeup-learning \
+  && ./gradlew :app:bootJar \
+  && cd ../gradeup-ui && npm ci && npm run build \
+  && cd ..
 
 scp -r ./gradeup-devops/prod/ root@188.120.244.59:/opt/gradeup/scripts
 scp auth/app/build/libs/app-0.0.0-SNAPSHOT.jar root@188.120.244.59:/opt/gradeup/app/auth.jar
