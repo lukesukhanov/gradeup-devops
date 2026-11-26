@@ -18,7 +18,10 @@ gen() { openssl rand -hex 24; }
 log() { printf '\033[1;32m[secrets]\033[0m %s\n' "$*"; }
 
 render_redis_acl() {
-  sed "s#__REDIS_PASSWORD__#${REDIS_PASSWORD}#g" "$REDIS_ACL_TEMPLATE" >"$REDIS_ACL_FILE"
+  sed -e "s#__REDIS_ADMIN_PASSWORD__#${REDIS_ADMIN_PASSWORD}#g" \
+    -e "s#__REDIS_GRADEUP_AUTH_PASSWORD__#${REDIS_GRADEUP_AUTH_PASSWORD}#g" \
+    -e "s#__REDIS_GRADEUP_WEB_BFF_PASSWORD__#${REDIS_GRADEUP_WEB_BFF_PASSWORD}#g" \
+    "$REDIS_ACL_TEMPLATE" >"$REDIS_ACL_FILE"
   chmod 644 "$REDIS_ACL_FILE"
 }
 
@@ -28,6 +31,8 @@ render_redis_acl() {
 if [[ -f "$ENV_FILE" ]]; then
   die "$ENV_FILE уже существует; удали его вручную, если хочешь пересоздать секреты"
 fi
+
+: "${SMTP_NO_REPLY_PASSWORD:?Задай SMTP_NO_REPLY_PASSWORD — пароль ящика no-reply@gradeup1.ru}"
 
 [[ "$SMTP_NO_REPLY_PASSWORD" =~ ^[A-Za-z0-9._~-]+$ ]] ||
   die "SMTP_NO_REPLY_PASSWORD: допустимы только A-Z, a-z, 0-9, . _ ~ -"
