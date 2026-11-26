@@ -10,10 +10,11 @@ cd shared \
   && cd ../gradeup-ui && npm ci && npm run build \
   && cd ..
 
+ssh root@188.120.244.59 'mkdir /opt/gradeup && mkdir /opt/gradeup/app'
 scp -r ./gradeup-devops/prod/ root@188.120.244.59:/opt/gradeup/scripts
 scp auth/app/build/libs/app-0.0.0-SNAPSHOT.jar root@188.120.244.59:/opt/gradeup/app/auth.jar
-scp web-bff/app/build/libs/app-0.0.0-SNAPSHOT.jar root@188.120.244.59:/opt/gradeup/app/web-bff.jar
 scp gradeup-learning/app/build/libs/app-0.0.0-SNAPSHOT.jar root@188.120.244.59:/opt/gradeup/app/gradeup-learning.jar
+scp web-bff/app/build/libs/app-0.0.0-SNAPSHOT.jar root@188.120.244.59:/opt/gradeup/app/web-bff.jar
 
 ssh root@188.120.244.59 'cd /opt/gradeup/scripts \
   && chmod +x bootstrap.sh deploy.sh firewall.sh init-secrets.sh postgres/init/*.sh nginx/setup.sh \
