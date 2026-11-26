@@ -17,7 +17,7 @@ apt-get install -y nginx certbot
 mkdir -p /var/www/certbot /var/www/gradeup1.ru
 
 log "Включаю временный HTTP конфиг"
-install -m 0644 sites-available/gradeup1.ru.tmp /etc/nginx/sites-available/gradeup1.ru
+install -m 0644 sites-available/gradeup1.ru.http /etc/nginx/sites-available/gradeup1.ru
 ln -sfn /etc/nginx/sites-available/gradeup1.ru /etc/nginx/sites-enabled/gradeup1.ru
 rm -f /etc/nginx/sites-enabled/default
 
