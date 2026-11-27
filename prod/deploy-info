@@ -1,4 +1,4 @@
-Нужно подставить значение для SMTP_NO_REPLY_PASSWORD.
+Предварительно нужно подставить значение для SMTP_NO_REPLY_PASSWORD.
 
 cd shared \
   && ./gradlew publishToMavenLocal \
