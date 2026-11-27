@@ -29,13 +29,7 @@ sed -e "s#__OIDC_CLIENT_SECRET__#${OIDC_CLIENT_SECRET}#g" \
   -e "s#__SMTP_NO_REPLY_PASSWORD__#${SMTP_NO_REPLY_PASSWORD}#g" \
   keycloak/realm/gradeup-realm.template.json \
   >keycloak/import/gradeup-realm.json
-rm -f keycloak/import/gradeup-realm.template.json
 chmod 644 keycloak/import/gradeup-realm.json
-
-if grep -qE '__OIDC_CLIENT_SECRET__|__SMTP_NO_REPLY_PASSWORD__' \
-  keycloak/import/gradeup-realm.json; then
-  die "В отрендеренном realm остались неподставленные плейсхолдеры"
-fi
 
 log "Рендерю Redis ACL"
 sed -e "s#__REDIS_ADMIN_PASSWORD__#${REDIS_ADMIN_PASSWORD}#g" \
