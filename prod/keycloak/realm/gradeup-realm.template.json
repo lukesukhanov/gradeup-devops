@@ -5,13 +5,11 @@
   "accessCodeLifespanUserAction": 300,
   "accessTokenLifespan": 300,
   "accessTokenLifespanForImplicitFlow": 900,
-  "accountTheme": "gradeup",
   "actionTokenGeneratedByAdminLifespan": 43200,
   "actionTokenGeneratedByUserLifespan": 300,
   "adminEventsDetailsEnabled": true,
   "adminEventsEnabled": true,
   "adminPermissionsEnabled": false,
-  "adminTheme": "gradeup",
   "attributes": {
     "adminEventsExpiration": "604800",
     "cibaAuthRequestedUserHint": "login_hint",
