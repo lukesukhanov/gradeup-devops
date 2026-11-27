@@ -1,3 +1,5 @@
+Нужно подставить значение для SMTP_NO_REPLY_PASSWORD.
+
 cd shared \
   && ./gradlew publishToMavenLocal \
   && cd ../auth \
