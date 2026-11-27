@@ -40,7 +40,7 @@ sed -e "s#__REDIS_ADMIN_PASSWORD__#${REDIS_ADMIN_PASSWORD}#g" \
   -e "s#__REDIS_HEALTHCHECKER_PASSWORD__#${REDIS_HEALTHCHECKER_PASSWORD}#g" \
   redis/users.acl.template \
   >redis/users.acl
-chmod 640 redis/users.acl
+chmod 644 redis/users.acl
 
 log "Устанавливаю systemd юниты"
 install -m 0644 systemd/*.service /etc/systemd/system/
