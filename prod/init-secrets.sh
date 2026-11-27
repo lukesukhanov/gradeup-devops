@@ -115,10 +115,10 @@ EOF
 chmod 600 "$ENV_FILE" "$ENV_DIR/auth.env" "$ENV_DIR/gradeup-learning.env" "$ENV_DIR/web-bff.env"
 
 log "Рендерю реалм для Keycloak"
+mkdir keycloak/import
 sed -e "s#__OIDC_CLIENT_SECRET__#${OIDC_CLIENT_SECRET}#g" \
   -e "s#__SMTP_NO_REPLY_PASSWORD__#${SMTP_NO_REPLY_PASSWORD}#g" \
   "$KEYCLOAK_REALM_TEMPLATE" >"$KEYCLOAK_REALM_FILE"
-rm -f keycloak/import/gradeup-realm.template.json
 chmod 644 "$KEYCLOAK_REALM_FILE"
 
 log "Рендерю Redis ACL"
