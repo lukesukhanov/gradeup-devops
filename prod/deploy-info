@@ -17,7 +17,7 @@ scp -r ./gradeup-devops/prod/ root@188.120.244.59:/opt/gradeup/scripts
 ssh root@188.120.244.59 'cd /opt/gradeup/scripts \
   && chmod +x bootstrap.sh deploy.sh firewall.sh init-secrets.sh postgres/init/*.sh nginx/setup.sh \
   && ./bootstrap.sh \
-  && SMTP_NO_REPLY_PASSWORD=<...> ./init-secrets.sh \
+  && SMTP_NO_REPLY_PASSWORD=<smtpNoReplyPassword> ./init-secrets.sh \
   && nginx/setup.sh'
 scp auth/app/build/libs/app-0.0.0-SNAPSHOT.jar root@188.120.244.59:/opt/gradeup/app/auth.jar
 scp gradeup-learning/app/build/libs/app-0.0.0-SNAPSHOT.jar root@188.120.244.59:/opt/gradeup/app/gradeup-learning.jar
