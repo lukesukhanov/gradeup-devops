@@ -6,44 +6,6 @@ volumes:
     external: true
 
 services:
-  gradeup-postgres:
-    image: postgres:19.0
-    container_name: gradeup-postgres
-    restart: unless-stopped
-    mem_limit: 300m
-    network_mode: host
-    command: ["-c", "listen_addresses=127.0.0.1", "-c", "port=35432", "-c", "max_connections=200"]
-    volumes:
-      - gradeup-postgres-data:/var/lib/postgresql
-      - ./postgres/init:/docker-entrypoint-initdb.d:ro
-    healthcheck:
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-p", "35432", "-U", "postgres"]
-      interval: 2s
-      timeout: 5s
-      retries: 30
-    environment:
-      POSTGRES_PASSWORD: 12345678
-
-  gradeup-redis:
-    image: redis:8.12.0
-    container_name: gradeup-redis
-    restart: unless-stopped
-    mem_limit: 500m
-    command: redis-server /usr/local/etc/redis/redis.conf
-    network_mode: host
-    volumes:
-      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
-      - ./redis/users.acl:/usr/local/etc/redis/users.acl:ro
-    healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "redis-cli -p 36379 --user admin --pass 12345678 --no-auth-warning ping | grep -q PONG",
-        ]
-      interval: 5s
-      timeout: 3s
-      retries: 20
-
   gradeup-keycloak:
     image: quay.io/keycloak/keycloak:26.8.2
     container_name: gradeup-keycloak
@@ -131,3 +93,41 @@ services:
       mc anonymous set none local/gradeup;
       "
     restart: no
+
+  gradeup-postgres:
+    image: postgres:19.0
+    container_name: gradeup-postgres
+    restart: unless-stopped
+    mem_limit: 300m
+    network_mode: host
+    command: ["-c", "listen_addresses=127.0.0.1", "-c", "port=35432", "-c", "max_connections=200"]
+    volumes:
+      - gradeup-postgres-data:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-p", "35432", "-U", "postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    environment:
+      POSTGRES_PASSWORD: 12345678
+
+  gradeup-redis:
+    image: redis:8.12.0
+    container_name: gradeup-redis
+    restart: unless-stopped
+    mem_limit: 500m
+    command: redis-server /usr/local/etc/redis/redis.conf
+    network_mode: host
+    volumes:
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - ./redis/users.acl:/usr/local/etc/redis/users.acl:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "redis-cli -p 36379 --user admin --pass 12345678 --no-auth-warning ping | grep -q PONG",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 20

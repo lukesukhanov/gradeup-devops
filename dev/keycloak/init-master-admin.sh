@@ -1,24 +1,12 @@
 #!/bin/bash
 
-#
-# Создаёт постоянного master_admin в master realm и удаляет временного
-# bootstrap-пользователя temp_admin.
-#
-# Переменные окружения:
-#   KC_CONTAINER           имя контейнера (по умолчанию gradeup-keycloak)
-#   KC_SERVER              URL Keycloak (по умолчанию http://127.0.0.1:38080)
-#   KC_BOOTSTRAP_USER      временный админ (temp_admin)
-#   KC_BOOTSTRAP_PASSWORD  его пароль (12345678)
-#   MASTER_ADMIN           постоянный админ (master_admin)
-#   MASTER_ADMIN_PASSWORD  его пароль (12345678)
-
 set -euo pipefail
-KC_CONTAINER="${KC_CONTAINER:-gradeup-keycloak}"
-KC_SERVER="${KC_SERVER:-http://127.0.0.1:38080}"
-KC_BOOTSTRAP_USER="${KC_BOOTSTRAP_USER:-temp_admin}"
-KC_BOOTSTRAP_PASSWORD="${KC_BOOTSTRAP_PASSWORD:-12345678}"
-MASTER_ADMIN="${MASTER_ADMIN:-master_admin}"
-MASTER_ADMIN_PASSWORD="${MASTER_ADMIN_PASSWORD:-12345678}"
+KC_BOOTSTRAP_USER="temp_admin"
+KC_BOOTSTRAP_PASSWORD="-12345678"
+KC_CONTAINER="gradeup-keycloak"
+KC_SERVER="http://127.0.0.1:38080"
+MASTER_ADMIN="admin"
+MASTER_ADMIN_PASSWORD="12345678"
 
 die() {
   exit 1
