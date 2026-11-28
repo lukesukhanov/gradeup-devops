@@ -2,7 +2,7 @@
 
 set -euo pipefail
 KC_BOOTSTRAP_USER="temp_admin"
-KC_BOOTSTRAP_PASSWORD="-12345678"
+KC_BOOTSTRAP_PASSWORD="12345678"
 KC_CONTAINER="gradeup-keycloak"
 KC_SERVER="http://127.0.0.1:38080"
 MASTER_ADMIN="admin"
