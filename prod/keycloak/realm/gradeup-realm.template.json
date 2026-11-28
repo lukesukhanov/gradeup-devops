@@ -2047,7 +2047,7 @@
   "realm": "gradeup",
   "refreshTokenMaxReuse": 0,
   "registrationAllowed": true,
-  "registrationEmailAsUsername": false,
+  "registrationEmailAsUsername": true,
   "registrationFlow": "registration",
   "rememberMe": false,
   "requiredActions": [
