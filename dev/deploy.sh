@@ -11,8 +11,10 @@ site_hostport="${SITE_URL#*://}"
 SITE_HOST="${site_hostport%%/*}"
 SITE_HOST="${SITE_HOST%%:*}"
 TLS_DIR="tls"
+TLS_APPS_ENV="$TLS_DIR/apps.env"
 TLS_CERT="$TLS_DIR/dev_gradeup1_ru.crt"
 TLS_KEY="$TLS_DIR/dev_gradeup1_ru.key"
+TLS_TRUSTSTORE="$TLS_DIR/dev_gradeup1_ru.p12"
 
 die() {
   printf '\033[1;31m[rebuild]\033[0m %s\n' "$*" >&2
@@ -78,9 +80,27 @@ ensure_tls() {
   fi
 }
 
+ensure_truststore() {
+  command -v keytool >/dev/null 2>&1 || die "Не найден keytool; установи JDK"
+
+  rm -f "$TLS_TRUSTSTORE"
+  keytool -importcert -noprompt -alias gradeup-dev \
+    -file "$TLS_CERT" \
+    -keystore "$TLS_TRUSTSTORE" \
+    -storetype PKCS12 \
+    -storepass changeit >/dev/null 2>&1
+
+  cat >"$TLS_APPS_ENV" <<EOF
+JAVA_TOOL_OPTIONS=-Djavax.net.ssl.trustStore=$PWD/$TLS_TRUSTSTORE -Djavax.net.ssl.trustStorePassword=changeit
+EOF
+
+  chmod 644 "$TLS_TRUSTSTORE" "$TLS_APPS_ENV"
+}
+
 ensure_prereqs() {
   ensure_configs
   ensure_tls
+  ensure_truststore
   ensure_volume
 }
 

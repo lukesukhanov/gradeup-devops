@@ -70,6 +70,8 @@ services:
       KC_DB_PASSWORD: 12345678
       KC_DB_URL: jdbc:postgresql://127.0.0.1:35432/keycloak
       KC_DB_USERNAME: keycloak
+      KC_HOSTNAME: https://dev.gradeup1.ru
+      KC_HOSTNAME_STRICT: "false"
       KC_HTTP_HOST: 127.0.0.1
       KC_HTTP_PORT: 38080
       KC_PROXY_HEADERS: xforwarded
