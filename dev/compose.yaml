@@ -7,7 +7,7 @@ volumes:
 
 services:
   gradeup-postgres:
-    image: postgres:18.6
+    image: postgres:19.0
     container_name: gradeup-postgres
     restart: unless-stopped
     mem_limit: 300m
@@ -25,14 +25,15 @@ services:
       POSTGRES_PASSWORD: 12345678
 
   gradeup-redis:
-    image: gradeup-redis
-    build:
-      context: ./redis
+    image: redis:8.12.0
     container_name: gradeup-redis
     restart: unless-stopped
     mem_limit: 500m
     command: redis-server /usr/local/etc/redis/redis.conf
     network_mode: host
+    volumes:
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+      - ./redis/users.acl:/usr/local/etc/redis/users.acl:ro
     healthcheck:
       test:
         [
@@ -44,9 +45,7 @@ services:
       retries: 20
 
   gradeup-keycloak:
-    image: gradeup-keycloak
-    build:
-      context: ./keycloak
+    image: quay.io/keycloak/keycloak:26.8.2
     container_name: gradeup-keycloak
     depends_on:
       gradeup-postgres:
@@ -65,18 +64,24 @@ services:
       timeout: 3s
       retries: 30
     environment:
-      KC_BOOTSTRAP_ADMIN_USERNAME: temp_admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: 12345678
+      KC_BOOTSTRAP_ADMIN_USERNAME: temp_admin
+      KC_DB: postgres
+      KC_DB_PASSWORD: 12345678
+      KC_DB_URL: jdbc:postgresql://127.0.0.1:35432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_HTTP_HOST: 127.0.0.1
+      KC_HTTP_PORT: 38080
+      KC_PROXY_HEADERS: xforwarded
 
   gradeup-nginx:
-    image: gradeup-nginx
-    build:
-      context: ./nginx
+    image: nginx:1.31.8
     container_name: gradeup-nginx
     restart: unless-stopped
     mem_limit: 500m
     network_mode: host
     volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./tls:/etc/nginx/tls:ro
     healthcheck:
       test: ["CMD", "curl", "-fsSk", "https://127.0.0.1/healthz"]
@@ -85,7 +90,7 @@ services:
       retries: 10
 
   gradeup-minio:
-    image: pgsty/silo:RELEASE.2026-10-26T00-00-00Z
+    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z
     container_name: gradeup-minio
     restart: unless-stopped
     mem_limit: 500m
@@ -101,21 +106,16 @@ services:
     volumes:
       - ./minio-data:/data
     environment:
-      # Логин админа.
       MINIO_ROOT_USER: admin
-
-      # Пароль админа.
       MINIO_ROOT_PASSWORD: 12345678
-
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1:39000/minio/health/live"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  # Создаёт бакет.
   gradeup-minio-init:
-    image: pgsty/mc:RELEASE.2026-10-26T00-00-00Z
+    image: pgsty/mc:RELEASE.2026-11-12T00-00-00Z
     container_name: gradeup-minio-init
     depends_on:
       gradeup-minio:
@@ -123,8 +123,9 @@ services:
     network_mode: host
     entrypoint: >
       /bin/sh -c "
+      set -e;
       mc alias set local http://127.0.0.1:39000 admin 12345678;
       mc mb local/gradeup --ignore-existing;
-      mc anonymous set download local/gradeup;
-      exit 0;
+      mc anonymous set none local/gradeup;
       "
+    restart: no

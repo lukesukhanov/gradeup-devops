@@ -22,10 +22,6 @@ die() {
 compose() { docker compose "$@"; }
 
 ensure_configs() {
-  if [[ ! -f keycloak/keycloak.conf ]]; then
-    sed 's/<index>/3/g' keycloak/keycloak.conf.sample >keycloak/keycloak.conf
-  fi
-
   if [[ ! -f redis/redis.conf ]]; then
     cp redis/redis.conf.sample redis/redis.conf
   fi
@@ -38,6 +34,22 @@ ensure_configs() {
 ensure_volume() {
   if ! docker volume inspect gradeup-postgres-data >/dev/null 2>&1; then
     docker volume create gradeup-postgres-data >/dev/null
+    return
+  fi
+
+  local version
+  version="$(
+    docker run --rm \
+      -v gradeup-postgres-data:/var/lib/postgresql \
+      --entrypoint sh \
+      postgres:19.0 \
+      -c 'cat /var/lib/postgresql/19/docker/PG_VERSION 2>/dev/null ||
+          cat /var/lib/postgresql/18/docker/PG_VERSION 2>/dev/null ||
+          true'
+  )"
+
+  if [[ -n "$version" && "$version" != "19" ]]; then
+    die "volume gradeup-postgres-data создан Postgres $version; выполни ./purge.sh"
   fi
 }
 
@@ -96,12 +108,11 @@ ensure_realm() {
 }
 
 main() {
-  ./purge.sh
   ensure_prereqs
-  local -a services
-  mapfile -t services < <(compose config --services | grep -vx gradeup-minio-init)
-  compose up -d --build --wait "${services[@]}"
-  compose up -d gradeup-minio-init
+  compose up -d --wait \
+    gradeup-postgres gradeup-redis gradeup-keycloak gradeup-minio gradeup-nginx
+  compose restart gradeup-nginx gradeup-redis
+  compose run --rm gradeup-minio-init
   init_master_admin
   init_db
   ensure_realm
