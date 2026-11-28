@@ -8,12 +8,12 @@ if docker volume inspect gradeup-postgres-data >/dev/null 2>&1; then
   docker volume rm gradeup-postgres-data >/dev/null
 fi
 
-if [[ -d minio-data ]]; then
+if [[ -e minio-data ]]; then
   docker run --rm --user 0:0 \
-    -v "$PWD/minio-data:/data" \
+    -v "$PWD:/work" \
     --entrypoint sh \
     postgres:19.0 \
-    -c 'rm -rf /data/* /data/.[!.]* /data/..?*'
+    -c 'rm -rf /work/minio-data'
 fi
 
 rm -rf tls

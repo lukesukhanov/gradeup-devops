@@ -38,6 +38,7 @@ ensure_prereqs() {
   ensure_tls
   ensure_truststore
   ensure_volume
+  mkdir -p minio-data
 }
 
 ensure_realm() {
