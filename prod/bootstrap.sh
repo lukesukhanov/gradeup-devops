@@ -53,6 +53,7 @@ ufw default allow outgoing >/dev/null
 ufw allow 22/tcp >/dev/null
 ufw allow 80/tcp >/dev/null
 ufw allow 443/tcp >/dev/null
+ufw allow from 172.16.0.0/12 to any port 30100 proto tcp >/dev/null
 
 ufw --force enable >/dev/null
 ufw status verbose
