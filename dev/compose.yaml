@@ -20,6 +20,7 @@ services:
       - --import-realm
     volumes:
       - ./keycloak/import:/opt/keycloak/data/import:ro
+      - ../prod/keycloak/themes:/opt/keycloak/themes:ro
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/38080"]
       interval: 5s
