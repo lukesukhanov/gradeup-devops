@@ -8,7 +8,7 @@ site_hostport="${SITE_URL#*://}"
 SITE_HOST="${site_hostport%%/*}"
 SITE_HOST="${SITE_HOST%%:*}"
 TLS_DIR="tls"
-TLS_APPS_ENV="$TLS_DIR/apps.env"
+TLS_ENV="$TLS_DIR/.env"
 TLS_CERT="$TLS_DIR/dev_gradeup1_ru.crt"
 TLS_KEY="$TLS_DIR/dev_gradeup1_ru.key"
 TLS_TRUSTSTORE="$TLS_DIR/dev_gradeup1_ru.p12"
@@ -70,11 +70,11 @@ ensure_truststore() {
     -storetype PKCS12 \
     -storepass changeit >/dev/null 2>&1
 
-  cat >"$TLS_APPS_ENV" <<EOF
-JAVA_TOOL_OPTIONS=-Djavax.net.ssl.trustStore=$PWD/$TLS_TRUSTSTORE -Djavax.net.ssl.trustStorePassword=changeit
+  cat >"TLS_ENV" <<EOF
+export JAVA_TOOL_OPTIONS="-Djavax.net.ssl.trustStore=$PWD/$TLS_TRUSTSTORE -Djavax.net.ssl.trustStorePassword=changeit"
 EOF
 
-  chmod 644 "$TLS_TRUSTSTORE" "$TLS_APPS_ENV"
+  chmod 644 "$TLS_TRUSTSTORE" "TLS_ENV"
 }
 
 ensure_volume() {
