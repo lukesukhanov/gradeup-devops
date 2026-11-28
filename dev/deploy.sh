@@ -70,11 +70,11 @@ ensure_truststore() {
     -storetype PKCS12 \
     -storepass changeit >/dev/null 2>&1
 
-  cat >"TLS_ENV" <<EOF
+  cat >"$TLS_ENV" <<EOF
 export JAVA_TOOL_OPTIONS="-Djavax.net.ssl.trustStore=$PWD/$TLS_TRUSTSTORE -Djavax.net.ssl.trustStorePassword=changeit"
 EOF
 
-  chmod 644 "$TLS_TRUSTSTORE" "TLS_ENV"
+  chmod 644 "$TLS_TRUSTSTORE" "$TLS_ENV"
 }
 
 ensure_volume() {
