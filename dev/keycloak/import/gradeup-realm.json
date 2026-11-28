@@ -957,7 +957,7 @@
       "directAccessGrantsEnabled": false,
       "enabled": true,
       "frontchannelLogout": false,
-      "fullScopeAllowed": true,
+      "fullScopeAllowed": false,
       "implicitFlowEnabled": false,
       "name": "gradeup_auth",
       "nodeReRegistrationTimeout": -1,
