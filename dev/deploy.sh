@@ -10,18 +10,18 @@ SITE_URL="${SITE_URL%/}"
 site_hostport="${SITE_URL#*://}"
 SITE_HOST="${site_hostport%%/*}"
 SITE_HOST="${SITE_HOST%%:*}"
-TLS_DIR="tls"
 TLS_APPS_ENV="$TLS_DIR/apps.env"
 TLS_CERT="$TLS_DIR/dev_gradeup1_ru.crt"
+TLS_DIR="tls"
 TLS_KEY="$TLS_DIR/dev_gradeup1_ru.key"
 TLS_TRUSTSTORE="$TLS_DIR/dev_gradeup1_ru.p12"
+
+compose() { docker compose "$@"; }
 
 die() {
   printf '\033[1;31m[rebuild]\033[0m %s\n' "$*" >&2
   exit 1
 }
-
-compose() { docker compose "$@"; }
 
 ensure_configs() {
   if [[ ! -f redis/redis.conf ]]; then
@@ -33,40 +33,22 @@ ensure_configs() {
   fi
 }
 
-ensure_volume() {
-  if ! docker volume inspect gradeup-postgres-data >/dev/null 2>&1; then
-    docker volume create gradeup-postgres-data >/dev/null
-    return
-  fi
-
-  local version
-  version="$(
-    docker run --rm \
-      -v gradeup-postgres-data:/var/lib/postgresql \
-      --entrypoint sh \
-      postgres:19.0 \
-      -c 'cat /var/lib/postgresql/19/docker/PG_VERSION 2>/dev/null ||
-          cat /var/lib/postgresql/18/docker/PG_VERSION 2>/dev/null ||
-          true'
-  )"
-
-  if [[ -n "$version" && "$version" != "19" ]]; then
-    die "volume gradeup-postgres-data создан Postgres $version; выполни ./purge.sh"
-  fi
+ensure_prereqs() {
+  ensure_configs
+  ensure_tls
+  ensure_truststore
+  ensure_volume
 }
 
-make_cert() {
-  mkdir -p "$TLS_DIR"
-  openssl req \
-    -x509 \
-    -newkey rsa:4096 \
-    -sha256 \
-    -days 99999 \
-    -nodes \
-    -keyout "$TLS_KEY" \
-    -out "$TLS_CERT" \
-    -subj "/CN=$SITE_HOST" \
-    -addext "subjectAltName = DNS:$SITE_HOST"
+ensure_realm() {
+  local i
+  for i in $(seq 1 30); do
+    if curl --noproxy '*' -fsS http://127.0.0.1:38080/realms/gradeup >/dev/null 2>&1; then
+      return
+    fi
+    sleep 1
+  done
+  die "realm gradeup не импортирован: проверьте keycloak/import/gradeup-realm.json и логи gradeup-keycloak"
 }
 
 ensure_tls() {
@@ -97,11 +79,26 @@ EOF
   chmod 644 "$TLS_TRUSTSTORE" "$TLS_APPS_ENV"
 }
 
-ensure_prereqs() {
-  ensure_configs
-  ensure_tls
-  ensure_truststore
-  ensure_volume
+ensure_volume() {
+  if ! docker volume inspect gradeup-postgres-data >/dev/null 2>&1; then
+    docker volume create gradeup-postgres-data >/dev/null
+    return
+  fi
+
+  local version
+  version="$(
+    docker run --rm \
+      -v gradeup-postgres-data:/var/lib/postgresql \
+      --entrypoint sh \
+      postgres:19.0 \
+      -c 'cat /var/lib/postgresql/19/docker/PG_VERSION 2>/dev/null ||
+          cat /var/lib/postgresql/18/docker/PG_VERSION 2>/dev/null ||
+          true'
+  )"
+
+  if [[ -n "$version" && "$version" != "19" ]]; then
+    die "volume gradeup-postgres-data создан Postgres $version; выполни ./purge.sh"
+  fi
 }
 
 init_db() {
@@ -116,26 +113,25 @@ init_master_admin() {
   ./keycloak/init-master-admin.sh
 }
 
-ensure_realm() {
-  local i
-  for i in $(seq 1 30); do
-    if curl --noproxy '*' -fsS http://127.0.0.1:38080/realms/gradeup >/dev/null 2>&1; then
-      return
-    fi
-    sleep 1
-  done
-  die "realm gradeup не импортирован: проверьте keycloak/import/gradeup-realm.json и логи gradeup-keycloak"
+make_cert() {
+  mkdir -p "$TLS_DIR"
+  openssl req \
+    -x509 \
+    -newkey rsa:4096 \
+    -sha256 \
+    -days 99999 \
+    -nodes \
+    -keyout "$TLS_KEY" \
+    -out "$TLS_CERT" \
+    -subj "/CN=$SITE_HOST" \
+    -addext "subjectAltName = DNS:$SITE_HOST"
 }
 
-main() {
-  ensure_prereqs
-  compose up -d --wait \
-    gradeup-postgres gradeup-redis gradeup-keycloak gradeup-minio gradeup-nginx
-  compose restart gradeup-nginx gradeup-redis
-  compose run --rm gradeup-minio-init
-  init_master_admin
-  init_db
-  ensure_realm
-}
-
-main
+ensure_prereqs
+compose up -d --wait \
+  gradeup-postgres gradeup-redis gradeup-keycloak gradeup-minio gradeup-nginx
+compose restart gradeup-nginx gradeup-redis
+compose run --rm gradeup-minio-init
+init_master_admin
+init_db
+ensure_realm
